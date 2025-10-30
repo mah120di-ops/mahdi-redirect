@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>mah.____di — Cybersecurity</title>
+  <style>
+    :root{--bg:#000;--green:#39ff14;--accent:#0bb;--glass:rgba(255,255,255,0.03)}
+    html,body{height:100%;margin:0;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace;background:var(--bg);color:var(--green)}
+    .page{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;gap:18px}
+    .card{width:min(960px,94vw);background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.02));border-radius:14px;padding:22px;border:1px solid rgba(57,255,20,0.05);box-shadow:0 20px 60px rgba(0,0,0,.8)}
+    .header{display:flex;align-items:center;gap:16px}
+    .avatar{width:84px;height:84px;border-radius:12px;background:linear-gradient(180deg,#071,#036);display:grid;place-items:center;font-weight:800;color:#001;font-size:20px}
+    .meta{display:flex;flex-direction:column}
+    .name{font-size:20px;font-weight:800;letter-spacing:0.6px}
+    .role{font-size:13px;color:rgba(122,255,140,0.95);margin-top:4px}
+    .badges{display:flex;gap:8px;margin-top:8px}
+    .badge{background:var(--glass);padding:6px 8px;border-radius:8px;font-size:12px;color:#7aff7a;border:1px solid rgba(57,255,20,0.04)}
+
+    .terminal{margin-top:14px;background:linear-gradient(180deg,#000 0%, #050505 100%);border-radius:10px;padding:20px;min-height:220px}
+    .lines{white-space:pre-wrap;line-height:1.35;font-size:14px;min-height:160px}
+    .cursor{display:inline-block;width:8px;height:18px;background:var(--green);margin-left:6px;vertical-align:middle;animation:blink 1s steps(2) infinite}
+    @keyframes blink{50%{opacity:.05}}
+
+    .controls{display:flex;align-items:center;gap:12px;margin-top:14px}
+    .btn{background:linear-gradient(180deg,#00cc44,#009933);color:#001;border:none;padding:12px 18px;border-radius:8px;font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.6)}
+    .btn.secondary{background:transparent;border:1px solid rgba(57,255,20,0.06);color:var(--green);padding:10px 14px}
+    .small{font-size:12px;color:#7aff7a;opacity:.9}
+    .qr-wrap{display:flex;gap:12px;align-items:center}
+    .qr{background:#fff;padding:6px;border-radius:8px}
+
+    footer{margin-top:12px;color:#268c26;font-size:12px;text-align:center}
+
+    /* subtle matrix effect */
+    .matrix{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.06}
+    .matrix canvas{width:100%;height:100%;display:block}
+
+    @media (max-width:520px){.header{gap:10px}.avatar{width:60px;height:60px;font-size:16px}}
+  </style>
+</head>
+<body>
+  <div class="matrix" aria-hidden="true"><canvas id="matrix"></canvas></div>
+  <div class="page">
+    <div class="card" role="main">
+      <div class="header">
+        <div class="avatar">MD</div>
+        <div class="meta">
+          <div class="name">mah.____di</div>
+          <div class="role">Cybersecurity Researcher · Ethical Hacker</div>
+          <div class="badges">
+            <div class="badge">OSINT • Pentest</div>
+            <div class="badge">Bug Bounty</div>
+            <div class="badge">Security Research</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="terminal" style="position:relative;z-index:2">
+        <div class="lines" id="lines" aria-live="polite"></div>
+
+        <div class="controls" id="controls" style="display:none">
+          <button id="launch" class="btn">Open Instagram</button>
+          <button id="mute" class="btn secondary">Mute</button>
+          <div class="qr-wrap" id="qrwrap"><img id="qrimg" class="qr" alt="QR code for this page (for printing)" /></div>
+        </div>
+
+        <div class="small">Tip: Press <strong>Open Instagram</strong> to visit the profile.</div>
+      </div>
+
+      <footer>Verified profile • Security-focused content</footer>
+    </div>
+  </div>
+
+<script>
+// CONFIG
+const INSTAGRAM = 'https://www.instagram.com/mah.____di?igsh=eGxta2xqaHpub3M4';
+const LINES = [
+  '> Initializing secure environment...',
+  '> Verifying operator: mah.____di',
+  '> Role: Cybersecurity Researcher | Ethical Hacker',
+  '> Focus: OSINT · Penetration Testing · Bug Bounty',
+  '> Checking public footprint...',
+  '> Establishing secure channel...'
+];
+const TYPING_SPEED = 26; // ms per char
+
+const linesEl = document.getElementById('lines');
+const controls = document.getElementById('controls');
+const launchBtn = document.getElementById('launch');
+const muteBtn = document.getElementById('mute');
+const qrimg = document.getElementById('qrimg');
+
+let audioCtx; let muted=false;
+function initAudio(){
+  try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ audioCtx=null }
+}
+function keyClick(time=0){ if(!audioCtx||muted) return; const o=audioCtx.createOscillator();const g=audioCtx.createGain();o.type='square';o.frequency.setValueAtTime(820,audioCtx.currentTime+time);g.gain.setValueAtTime(0.0001,audioCtx.currentTime+time);g.gain.exponentialRampToValueAtTime(0.06,audioCtx.currentTime+time+0.01);g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+time+0.06);o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+time);o.stop(audioCtx.currentTime+time+0.07); }
+function beep(time=0){ if(!audioCtx||muted) return; const o=audioCtx.createOscillator();const g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(1200,audioCtx.currentTime+time);g.gain.setValueAtTime(0.0001,audioCtx.currentTime+time);g.gain.exponentialRampToValueAtTime(0.12,audioCtx.currentTime+time+0.005);g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+time+0.12);o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+time);o.stop(audioCtx.currentTime+time+0.13); }
+
+async function typeLines(){
+  for(const line of LINES){ await typeText(line + '\n'); }
+  // reveal controls
+  controls.style.display='flex';
+  beep();
+}
+function typeText(text){ return new Promise(resolve=>{ let i=0; function step(){ if(i<text.length){ const ch=text[i++]; linesEl.textContent += ch; if(ch.trim() !== '') keyClick(0); setTimeout(step, TYPING_SPEED + (Math.random()*40-20)); } else resolve(); } step(); }); }
+
+launchBtn.addEventListener('click', ()=>{ try{ window.location.href = INSTAGRAM; }catch(e){ window.open(INSTAGRAM,'_blank') } });
+muteBtn.addEventListener('click', ()=>{ muted=!muted; muteBtn.textContent = muted ? 'Unmute' : 'Mute'; if(!muted && audioCtx && audioCtx.state==='suspended'){ audioCtx.resume().catch(()=>{}); } });
+
+function setQRFor(url){ const encoded = encodeURIComponent(url); const size = 700; qrimg.src = `https://chart.googleapis.com/chart?chs=${size}x${size}&cht=qr&chl=${encoded}&choe=UTF-8`; }
+
+function tryAutoPlay(){ if(!audioCtx) initAudio(); if(!audioCtx) return; if(audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function'){ audioCtx.resume().catch(()=>{}); } }
+
+// matrix background
+(function matrix(){ const canvas=document.getElementById('matrix'); const ctx=canvas.getContext('2d'); function resize(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; } window.addEventListener('resize',resize); resize(); const cols = Math.floor(canvas.width/14); const drops = Array(cols).fill(0); function draw(){ ctx.fillStyle='rgba(0,0,0,0.04)'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle='rgba(57,255,20,0.6)'; ctx.font='12px monospace'; for(let i=0;i<drops.length;i++){ const text = String.fromCharCode(33+Math.random()*30); ctx.fillText(text, i*14, drops[i]*14); if(drops[i]*14 > canvas.height && Math.random()>0.975) drops[i]=0; drops[i]++; } requestAnimationFrame(draw); } draw(); })();
+
+// init
+(function(){ initAudio(); tryAutoPlay(); setTimeout(()=>{ typeLines(); },250); setQRFor(location.href); })();
+
+</script>
+</body>
+</html>
